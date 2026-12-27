@@ -1,5 +1,4 @@
 // convertallformats.com: every conversion runs in the visitor's browser. No file is uploaded.
-import { textToPdfBytes } from './docx-pdf.js';
 const body = document.body;
 const tool = body.dataset.tool;     // image | imgpdf | merge | txt | pdfimg
 const input = body.dataset.input;   // bitmap | tiff | svg (image tool)
@@ -247,34 +246,6 @@ async function pdfToImages(file) {
   setStatus(`Done. ${doc.numPages} page(s) exported. Check your downloads.`);
 }
 
-let mammothLoad;
-function loadMammoth() {
-  if (window.mammoth) return Promise.resolve(window.mammoth);
-  mammothLoad ??= new Promise((resolve, reject) => {
-    const s = document.createElement('script');
-    s.src = '/assets/vendor/mammoth.browser.min.js';
-    s.onload = () => (window.mammoth ? resolve(window.mammoth) : reject(new Error('the Word reader did not start')));
-    s.onerror = () => reject(new Error('the Word reader could not be loaded. Check your connection'));
-    document.head.append(s);
-  });
-  return mammothLoad;
-}
-
-async function docxToPdf(file) {
-  const mammoth = await loadMammoth();
-  setStatus(`Reading ${file.name}`);
-  let value;
-  try {
-    ({ value } = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() }));
-  } catch {
-    throw new Error(`cannot read ${file.name}. Use a .docx file (Word 2007 or newer)`);
-  }
-  if (!value.trim()) throw new Error(`no text found in ${file.name}`);
-  const { bytes, pages } = await textToPdfBytes(window.PDFLib, value);
-  download(new Blob([bytes], { type: 'application/pdf' }), `${baseName(file.name)}.pdf`);
-  setStatus(`Done. ${pages} page(s) in your PDF. Pictures and fancy layout are not included.`);
-}
-
 async function run(files) {
   if (!files.length) return;
   try {
@@ -282,7 +253,6 @@ async function run(files) {
     if (tool === 'imgpdf') await imagesToPdf(files);
     if (tool === 'merge') await mergePdfs(files);
     if (tool === 'pdfimg') await pdfToImages(files[0]);
-    if (tool === 'docx') await docxToPdf(files[0]);
   } catch (err) {
     setStatus(`Could not convert: ${err.message}.`);
   }
