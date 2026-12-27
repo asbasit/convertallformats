@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import { converters, groups, converterName } from '../data/converters.js';
+import { SITE_URL } from '../../astro.config.mjs';
+
+const jsonld = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'convertallformats', url: SITE_URL + '/' };
+---
+<Base
+  title="convertallformats — Free File Converters That Run in Your Browser"
+  description="Free file converters for JPG, PNG, WebP, PDF and text. Conversions run on your device and files are never uploaded."
+  path="/"
+  jsonld={jsonld}
+>
+  <h1>Convert files in your browser</h1>
+  <p class="lead">Free converters for images, PDFs and text. Each conversion runs on your own device, so your files are not uploaded to our servers.</p>
+  {groups.map((g) => (
+    <>
+      <h2>{g}</h2>
+      <ul class="cards">
+        {converters.filter((p) => p.group === g).map((p) => (
+          <li><a href={`/${p.slug}/`}>{converterName(p)}</a></li>
+        ))}
+      </ul>
+    </>
+  ))}
+</Base>

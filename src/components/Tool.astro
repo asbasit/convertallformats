@@ -1,0 +1,101 @@
+---
+import { converters, converterName, converterH1, converterLead } from '../data/converters.js';
+import { faqs } from '../lib/faq.js';
+
+interface Props { p: any; }
+const { p } = Astro.props;
+const multi = p.tool !== 'pdfimg';
+const fileWord = p.tool === 'merge' ? 'PDF files' : multi ? 'files' : 'a file';
+const list = faqs(p);
+const others = converters.filter((x) => x.slug !== p.slug);
+const groupTabs = converters.filter((x) => x.group === p.group);
+const steps = [
+  ['Choose your file or paste text.'],
+  ['Change the option if you need to.'],
+  ['Download the result. Nothing is uploaded.'],
+];
+---
+<div class="intro">
+  <span class="badge">{converterName(p)}</span>
+  <h1>{converterH1(p)}</h1>
+  <p class="lead">{converterLead(p)}</p>
+</div>
+
+<section class="card tool">
+  {groupTabs.length > 1 && (
+    <nav class="tabs" aria-label="Converters in this group">
+      {groupTabs.map((x) => (
+        <a
+          href={`/${x.slug}/`}
+          class={x.slug === p.slug ? 'tab active' : 'tab'}
+          aria-current={x.slug === p.slug ? 'page' : undefined}
+        >{converterName(x)}</a>
+      ))}
+    </nav>
+  )}
+  {p.tool === 'txt' ? (
+    <>
+      <label for="text" class="fineprint" style="text-align:left;margin:0 0 8px">Your text</label>
+      <textarea id="text" rows="12" placeholder="Paste or type text here"></textarea>
+      <div style="text-align:center">
+        <button id="go" class="btn" type="button">Create PDF</button>
+      </div>
+    </>
+  ) : (
+    <>
+      <label class="drop" id="drop">
+        <input id="file" type="file" accept={p.accept} multiple={multi} />
+        <span class="drop-icon" aria-hidden="true">↑</span>
+        <span class="drop-title">Drop {fileWord} here</span>
+        <span class="drop-sub">or</span>
+        <span class="choose">Choose {multi ? 'files' : 'file'}</span>
+      </label>
+      {(p.tool === 'image' && (p.out === 'jpeg' || p.out === 'webp')) || p.tool === 'pdfimg' ? (
+        <div class="options">
+          {p.tool === 'image' && (p.out === 'jpeg' || p.out === 'webp') && (
+            <label>Quality <input id="quality" type="range" min="50" max="100" value="90" /></label>
+          )}
+          {p.tool === 'pdfimg' && (
+            <label>Resolution
+              <select id="dpi">
+                <option value="72">72 DPI (smallest)</option>
+                <option value="150" selected>150 DPI (screen)</option>
+                <option value="200">200 DPI (print)</option>
+              </select>
+            </label>
+          )}
+        </div>
+      ) : null}
+    </>
+  )}
+  <p id="status" aria-live="polite"></p>
+</section>
+
+<section class="steps">
+  <h2>How it works</h2>
+  <ol class="grid">
+    {steps.map(([text], i) => (
+      <li class="step">
+        <span class="step-n">{i + 1}</span>
+        <p>{text}</p>
+      </li>
+    ))}
+  </ol>
+</section>
+
+<section class="faq">
+  <h2>Questions</h2>
+  {list.map(([q, a]) => (
+    <details>
+      <summary>{q}</summary>
+      <p>{a}</p>
+    </details>
+  ))}
+</section>
+
+<section>
+  <h2>More converters</h2>
+  <ul class="chips">
+    {others.map((x) => <li><a href={`/${x.slug}/`}>{converterName(x)}</a></li>)}
+  </ul>
+</section>

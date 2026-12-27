@@ -1,0 +1,21 @@
+{
+  "name": "convertallformats",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "dev": "node scripts/copy-vendor.mjs && astro dev",
+    "build": "node scripts/copy-vendor.mjs && astro build",
+    "preview": "astro preview",
+    "test": "node --test test/*.test.js"
+  },
+  "dependencies": {
+    "astro": "7.4.0",
+    "mammoth": "^1.8.0",
+    "pdf-lib": "1.17.1",
+    "pdfjs-dist": "6.5.438",
+    "utif": "3.1.0"
+  },
+  "engines": {
+    "node": ">=22.22.0"
+  }
+}

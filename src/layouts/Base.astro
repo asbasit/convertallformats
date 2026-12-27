@@ -1,0 +1,56 @@
+---
+import { SITE_URL } from '../../astro.config.mjs';
+
+interface Props {
+  title: string;
+  description: string;
+  path: string;
+  pdfLib?: boolean;
+  jsonld?: object | object[];
+  bodyAttrs?: Record<string, string>;
+}
+
+const { title, description, path, pdfLib = false, jsonld, bodyAttrs = {} } = Astro.props;
+const ld = jsonld ? (Array.isArray(jsonld) ? jsonld : [jsonld]) : [];
+const here = Astro.url.pathname;
+const isImage = /\/(jpg|png|bmp|gif|tiff|svg|webp)-to-(jpg|png|webp|tiff)\/$/.test(here);
+const isText = here.startsWith('/text-to-pdf');
+const isPdf = /(-to-pdf\/$|^\/pdf-to-|merge-pdf\/$)/.test(here) && !isImage && !isText;
+const isPrivacy = here.startsWith('/privacy');
+const isSoon = here.startsWith('/coming-soon');
+---
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>{title}</title>
+  <meta name="description" content={description} />
+  <link rel="canonical" href={`${SITE_URL}${path}`} />
+  <link rel="stylesheet" href="/assets/style.css" />
+  {pdfLib && <script is:inline src="/assets/vendor/pdf-lib.min.js"></script>}
+  {ld.map((obj) => <script type="application/ld+json" set:html={JSON.stringify(obj)} />)}
+</head>
+<body {...bodyAttrs}>
+  <header class="top">
+    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">CA</span>convertallformats</a>
+    <nav aria-label="Converter categories">
+      <a href="/jpg-to-png/" aria-current={isImage ? 'page' : undefined}>Images</a>
+      <a href="/jpg-to-pdf/" aria-current={isPdf ? 'page' : undefined}>PDF</a>
+      <a href="/text-to-pdf/" aria-current={isText ? 'page' : undefined}>Text to PDF</a>
+      <a href="/coming-soon/" aria-current={isSoon ? 'page' : undefined}>Coming soon</a>
+      <a href="/privacy/" aria-current={isPrivacy ? 'page' : undefined}>Privacy</a>
+    </nav>
+  </header>
+  <main>
+    <slot />
+  </main>
+  <footer>
+    <div>Files are converted on your device and never uploaded.</div>
+    <div style="margin-top:6px">
+      <a href="/">All converters</a><a href="/privacy/">Privacy</a>
+    </div>
+  </footer>
+  <script type="module" src="/assets/tool.js"></script>
+</body>
+</html>
