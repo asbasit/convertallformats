@@ -1,0 +1,36 @@
+---
+import Base from '../layouts/Base.astro';
+import { SITE_URL } from '../../astro.config.mjs';
+import { href, UI } from '../i18n/index.js';
+
+interface Props { lang?: string; }
+const { lang = 'en' } = Astro.props;
+const u = UI[lang];
+const path = '/coming-soon/';
+const jsonld = { '@context': 'https://schema.org', '@type': 'WebPage', name: u.comingTitle, url: SITE_URL + href(lang, path) };
+---
+<Base
+  title={`${u.comingTitle} — convertallformats`}
+  description={u.comingLead}
+  path={path}
+  lang={lang}
+  jsonld={jsonld}
+>
+  <div class="intro">
+    <h1>{u.comingTitle}</h1>
+    <p class="lead">{u.comingLead}</p>
+  </div>
+
+  {u.comingGroups.map(([title, items]) => (
+    <section class="card soon">
+      <h2>{title}</h2>
+      <ul class="chips">
+        {items.map((name) => <li><span class="chip-soon">{name}</span></li>)}
+      </ul>
+    </section>
+  ))}
+
+  <section>
+    <p class="fineprint">{u.comingFooter} <a href={href(lang, '/')}>{u.comingLink}</a>.</p>
+  </section>
+</Base>

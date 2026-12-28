@@ -1,26 +1,11 @@
 ---
-import Base from '../layouts/Base.astro';
-import Tool from '../components/Tool.astro';
-import { converters, converterName, converterH1 } from '../data/converters.js';
-import { faqs } from '../lib/faq.js';
-import { SITE_URL } from '../../astro.config.mjs';
+import ToolPage from '../components/ToolPage.astro';
+import { converters } from '../data/converters.js';
 
 export function getStaticPaths() {
   return converters.map((p) => ({ params: { slug: p.slug }, props: { p } }));
 }
 
 const { p } = Astro.props as { p: any };
-const h1 = converterH1(p);
-const title = `${h1[0].toUpperCase()}${h1.slice(1)} — Free, Runs in Your Browser`;
-const description = `${converterName(p)} in your browser. Your files are never uploaded to a server.`;
-const path = `/${p.slug}/`;
-const jsonld = [
-  { '@context': 'https://schema.org', '@type': 'WebApplication', name: h1, url: SITE_URL + path, applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
-  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs(p).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
-];
-const bodyAttrs: Record<string, string> = { 'data-tool': p.tool, 'data-input': p.input || 'bitmap' };
-if (p.out) bodyAttrs['data-out'] = p.out;
 ---
-<Base title={title} description={description} path={path} pdfLib={p.tool === 'imgpdf' || p.tool === 'txt' || p.tool === 'merge' || p.tool === 'docx'} jsonld={jsonld} bodyAttrs={bodyAttrs}>
-  <Tool p={p} />
-</Base>
+<ToolPage p={p} lang="en" />

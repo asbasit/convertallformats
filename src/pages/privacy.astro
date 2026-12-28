@@ -4,7 +4,7 @@ import { SITE_URL } from '../../astro.config.mjs';
 
 const jsonld = { '@context': 'https://schema.org', '@type': 'WebPage', name: 'Privacy', url: SITE_URL + '/privacy/' };
 ---
-<Base
+<Base localized={false}
   title="Privacy — convertallformats"
   description="How convertallformats handles your files. Conversions run in your browser and files are not uploaded."
   path="/privacy/"

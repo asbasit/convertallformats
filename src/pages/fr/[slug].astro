@@ -1,0 +1,11 @@
+---
+import ToolPage from '../../components/ToolPage.astro';
+import { converters } from '../../data/converters.js';
+
+export function getStaticPaths() {
+  return converters.map((p) => ({ params: { slug: p.slug }, props: { p } }));
+}
+
+const { p } = Astro.props as { p: any };
+---
+<ToolPage p={p} lang="fr" />

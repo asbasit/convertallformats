@@ -1,0 +1,24 @@
+---
+import Base from '../layouts/Base.astro';
+import Tool from './Tool.astro';
+import { seoTitle, seoDesc, converterName } from '../lib/convert-text.js';
+import { faqs } from '../lib/faq.js';
+import { href } from '../i18n/index.js';
+import { SITE_URL } from '../../astro.config.mjs';
+
+interface Props { p: any; lang?: string; }
+const { p, lang = 'en' } = Astro.props;
+const title = seoTitle(p, lang);
+const description = seoDesc(p, lang);
+const path = `/${p.slug}/`;
+const h1 = converterName(p, lang);
+const jsonld = [
+  { '@context': 'https://schema.org', '@type': 'WebApplication', name: h1, url: SITE_URL + href(lang, path), applicationCategory: 'UtilitiesApplication', operatingSystem: 'Any', offers: { '@type': 'Offer', price: '0', priceCurrency: 'USD' } },
+  { '@context': 'https://schema.org', '@type': 'FAQPage', mainEntity: faqs(p, lang).map(([q, a]) => ({ '@type': 'Question', name: q, acceptedAnswer: { '@type': 'Answer', text: a } })) },
+];
+const bodyAttrs: Record<string, string> = { 'data-tool': p.tool, 'data-input': p.input || 'bitmap' };
+if (p.out) bodyAttrs['data-out'] = p.out;
+---
+<Base title={title} description={description} path={path} lang={lang} pdfLib={p.tool === 'imgpdf' || p.tool === 'txt' || p.tool === 'merge'} jsonld={jsonld} bodyAttrs={bodyAttrs}>
+  <Tool p={p} lang={lang} />
+</Base>

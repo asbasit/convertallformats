@@ -1,0 +1,26 @@
+---
+import Base from '../layouts/Base.astro';
+import { converters, groups } from '../data/converters.js';
+import { converterName } from '../lib/convert-text.js';
+import { href, UI } from '../i18n/index.js';
+import { SITE_URL } from '../../astro.config.mjs';
+
+interface Props { lang?: string; }
+const { lang = 'en' } = Astro.props;
+const u = UI[lang];
+const jsonld = { '@context': 'https://schema.org', '@type': 'WebSite', name: 'convertallformats', url: SITE_URL + href(lang, '/') };
+---
+<Base title={u.homeTitle} description={u.homeDesc} path="/" lang={lang} jsonld={jsonld}>
+  <h1>{u.homeH1}</h1>
+  <p class="lead">{u.homeLead}</p>
+  {groups.map((g) => (
+    <>
+      <h2>{u.groups[g]}</h2>
+      <ul class="cards">
+        {converters.filter((p) => p.group === g).map((p) => (
+          <li><a href={href(lang, `/${p.slug}/`)}>{converterName(p, lang)}</a></li>
+        ))}
+      </ul>
+    </>
+  ))}
+</Base>

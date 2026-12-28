@@ -1,54 +1,71 @@
 ---
 import { SITE_URL } from '../../astro.config.mjs';
+import { LANGS, LANG_NAMES, HREFLANG, HTML_LANG, href, UI } from '../i18n/index.js';
 
 interface Props {
   title: string;
   description: string;
   path: string;
+  lang?: string;
+  localized?: boolean;
   pdfLib?: boolean;
   jsonld?: object | object[];
   bodyAttrs?: Record<string, string>;
 }
 
-const { title, description, path, pdfLib = false, jsonld, bodyAttrs = {} } = Astro.props;
+const { title, description, path, lang = 'en', localized = true, pdfLib = false, jsonld, bodyAttrs = {} } = Astro.props;
+const u = UI[lang];
 const ld = jsonld ? (Array.isArray(jsonld) ? jsonld : [jsonld]) : [];
-const here = Astro.url.pathname;
+// Page-type checks run on the path without its language folder, so /fr/pdf-to-png/ matches like /pdf-to-png/.
+const here = Astro.url.pathname.replace(/^\/(fr|zh|pa)(?=\/)/, '');
 const isImage = /\/(jpg|png|bmp|gif|tiff|svg|webp)-to-(jpg|png|webp|tiff)\/$/.test(here);
 const isText = here.startsWith('/text-to-pdf');
 const isPdf = /(-to-pdf\/$|^\/pdf-to-|merge-pdf\/$)/.test(here) && !isImage && !isText;
 const isPrivacy = here.startsWith('/privacy');
 const isSoon = here.startsWith('/coming-soon');
+const basePath = path;
+const alternates = localized ? LANGS.map((l) => ({ l, href: `${SITE_URL}${href(l, basePath)}` })) : [];
+const switcher = localized ? LANGS : ['en'];
 ---
 <!doctype html>
-<html lang="en">
+<html lang={HTML_LANG[lang]}>
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>{title}</title>
   <meta name="description" content={description} />
-  <link rel="canonical" href={`${SITE_URL}${path}`} />
+  <link rel="canonical" href={`${SITE_URL}${localized ? href(lang, basePath) : basePath}`} />
+  {alternates.map((a) => <link rel="alternate" hreflang={HREFLANG[a.l]} href={a.href} />)}
+  {localized && <link rel="alternate" hreflang="x-default" href={`${SITE_URL}${basePath}`} />}
   <link rel="stylesheet" href="/assets/style.css" />
   {pdfLib && <script is:inline src="/assets/vendor/pdf-lib.min.js"></script>}
   {ld.map((obj) => <script type="application/ld+json" set:html={JSON.stringify(obj)} />)}
 </head>
 <body {...bodyAttrs}>
   <header class="top">
-    <a class="brand" href="/"><span class="brand-mark" aria-hidden="true">CA</span>convertallformats</a>
+    <a class="brand" href={href(lang, '/')}><span class="brand-mark" aria-hidden="true">CA</span>convertallformats</a>
     <nav aria-label="Converter categories">
-      <a href="/jpg-to-png/" aria-current={isImage ? 'page' : undefined}>Images</a>
-      <a href="/jpg-to-pdf/" aria-current={isPdf ? 'page' : undefined}>PDF</a>
-      <a href="/text-to-pdf/" aria-current={isText ? 'page' : undefined}>Text to PDF</a>
-      <a href="/coming-soon/" aria-current={isSoon ? 'page' : undefined}>Coming soon</a>
-      <a href="/privacy/" aria-current={isPrivacy ? 'page' : undefined}>Privacy</a>
+      <a href={href(lang, '/jpg-to-png/')} aria-current={isImage ? 'page' : undefined}>{u.navImages}</a>
+      <a href={href(lang, '/jpg-to-pdf/')} aria-current={isPdf ? 'page' : undefined}>{u.navPdf}</a>
+      <a href={href(lang, '/text-to-pdf/')} aria-current={isText ? 'page' : undefined}>{u.navText}</a>
+      <a href={href(lang, '/coming-soon/')} aria-current={isSoon ? 'page' : undefined}>{u.navSoon}</a>
+      <a href="/privacy/" aria-current={isPrivacy ? 'page' : undefined}>{u.navPrivacy}</a>
     </nav>
+    {switcher.length > 1 && (
+      <nav class="langs" aria-label="Language">
+        {switcher.map((l) => (
+          <a href={href(l, basePath)} hreflang={HREFLANG[l]} lang={HTML_LANG[l]} aria-current={l === lang ? 'true' : undefined}>{LANG_NAMES[l]}</a>
+        ))}
+      </nav>
+    )}
   </header>
   <main>
     <slot />
   </main>
   <footer>
-    <div>Files are converted on your device and never uploaded.</div>
+    <div>{u.footerNote}</div>
     <div style="margin-top:6px">
-      <a href="/">All converters</a><a href="/privacy/">Privacy</a>
+      <a href={href(lang, '/')}>{u.footerAll}</a><a href="/privacy/">{u.footerPrivacy}</a>
     </div>
   </footer>
   <script type="module" src="/assets/tool.js"></script>
