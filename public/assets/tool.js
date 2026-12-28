@@ -11,6 +11,7 @@ const MIME = { jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', tiff: '
 const PDFJS = '/pdfjs/pdf.mjs';
 const PDFJS_WORKER = '/pdfjs/pdf.worker.mjs';
 const UTIF_URL = '/assets/vendor/UTIF.js';
+const MAMMOTH_URL = '/assets/vendor/mammoth.browser.min.js';
 const A4 = [595.28, 841.89];
 const MERGE_PAGE_LIMIT = 300;
 const SVG_MAX_SIDE = 4000;
@@ -181,7 +182,7 @@ async function mergePdfs(files) {
   setStatus(`Done. ${merged.getPageCount()} page(s) in one PDF.`);
 }
 
-async function textToPdf(text) {
+async function textToPdf(text, name = 'text') {
   const { PDFDocument, StandardFonts } = window.PDFLib;
   // Standard PDF fonts only cover Western Latin characters, so anything else becomes "?".
   const clean = text.replace(/\t/g, '    ').replace(/[^\r\n\x20-\x7E\xA0-\xFF]/g, '?');
@@ -218,8 +219,31 @@ async function textToPdf(text) {
       y -= lead;
     }
   }
-  download(new Blob([await pdf.save()], { type: 'application/pdf' }), 'text.pdf');
+  download(new Blob([await pdf.save()], { type: 'application/pdf' }), `${name}.pdf`);
   setStatus(`Done. ${pdf.getPageCount()} page(s) in your PDF.`);
+}
+
+let mammothLoad;
+function loadMammoth() {
+  if (!mammothLoad) {
+    mammothLoad = new Promise((resolve, reject) => {
+      const s = document.createElement('script');
+      s.src = MAMMOTH_URL;
+      s.onload = () => resolve(window.mammoth);
+      s.onerror = () => reject(new Error('the Word reader could not load'));
+      document.head.appendChild(s);
+    });
+  }
+  return mammothLoad;
+}
+
+async function docxToPdf(file) {
+  setStatus('Reading Word file');
+  const mammoth = await loadMammoth();
+  const { value } = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
+  if (!value.trim()) throw new Error('no text found in this file');
+  setStatus('Making PDF');
+  await textToPdf(value, baseName(file.name));
 }
 
 async function pdfToImages(file) {
@@ -246,6 +270,97 @@ async function pdfToImages(file) {
   setStatus(`Done. ${doc.numPages} page(s) exported. Check your downloads.`);
 }
 
+function parsePages(spec, count) {
+  const text = (spec || '').trim();
+  if (!text) return Array.from({ length: count }, (_, i) => i + 1);
+  const picked = new Set();
+  for (const part of text.split(',')) {
+    const m = part.trim().match(/^(\d+)(?:\s*-\s*(\d+))?$/);
+    if (!m) throw new Error(`"${part.trim()}" is not a page number or range`);
+    const a = Number(m[1]);
+    const b = m[2] ? Number(m[2]) : a;
+    if (a < 1 || b > count || a > b) throw new Error(`pages must be between 1 and ${count}`);
+    for (let n = a; n <= b; n++) picked.add(n);
+  }
+  return [...picked].sort((x, y) => x - y);
+}
+
+// Browsers refuse canvases past these sizes, so long results are split before drawing.
+const STRIP_MAX_SIDE = 15000;
+const STRIP_MAX_AREA = 16e6;
+
+async function pdfStrip(file) {
+  const lib = await import(PDFJS);
+  lib.GlobalWorkerOptions.workerSrc = PDFJS_WORKER;
+  const doc = await lib.getDocument({ data: new Uint8Array(await file.arrayBuffer()) }).promise;
+  const pages = parsePages($('#pages')?.value, doc.numPages);
+  const perImage = Number($('#perImage')?.value || 0);
+  const scale = Number($('#dpi')?.value || 150) / 72;
+  const type = $('#format')?.value === 'png' ? 'png' : 'jpeg';
+
+  const sizes = new Map();
+  for (const n of pages) {
+    const vp = (await doc.getPage(n)).getViewport({ scale });
+    const w = Math.round(vp.width);
+    const h = Math.round(vp.height);
+    if (h > STRIP_MAX_SIDE || w * h > STRIP_MAX_AREA) throw new Error(`page ${n} is too large at this resolution, so pick a lower DPI`);
+    sizes.set(n, { w, h });
+  }
+
+  const groups = [];
+  let cur = [];
+  let curH = 0;
+  let curW = 0;
+  for (const n of pages) {
+    const { w, h } = sizes.get(n);
+    const nextH = curH + h;
+    const nextW = Math.max(curW, w);
+    const full = cur.length && ((perImage && cur.length >= perImage) || nextH > STRIP_MAX_SIDE || nextH * nextW > STRIP_MAX_AREA);
+    if (full) {
+      groups.push(cur);
+      cur = [];
+      curH = 0;
+      curW = 0;
+    }
+    cur.push(n);
+    curH += h;
+    curW = Math.max(curW, w);
+  }
+  if (cur.length) groups.push(cur);
+
+  for (let i = 0; i < groups.length; i++) {
+    const group = groups[i];
+    setStatus(`Building image ${i + 1} of ${groups.length}`);
+    const canvas = document.createElement('canvas');
+    canvas.width = Math.max(...group.map((n) => sizes.get(n).w));
+    canvas.height = group.reduce((t, n) => t + sizes.get(n).h, 0);
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#fff';
+    ctx.fillRect(0, 0, canvas.width, canvas.height);
+    let y = 0;
+    for (const n of group) {
+      const page = await doc.getPage(n);
+      const vp = page.getViewport({ scale });
+      const tmp = document.createElement('canvas');
+      tmp.width = Math.round(vp.width);
+      tmp.height = Math.round(vp.height);
+      await page.render({ canvasContext: tmp.getContext('2d'), viewport: vp }).promise;
+      ctx.drawImage(tmp, 0, y);
+      y += tmp.height;
+      page.cleanup();
+      tmp.width = 0;
+      tmp.height = 0;
+    }
+    const label = group.length === 1 ? `page-${group[0]}` : `pages-${group[0]}-${group[group.length - 1]}`;
+    const blob = await toBlob(canvas, MIME[type], type === 'png' ? undefined : 0.92);
+    download(blob, `${baseName(file.name)}-${label}.${EXT[type]}`);
+    canvas.width = 0;
+    canvas.height = 0;
+    await pause(300);
+  }
+  setStatus(`Done. ${pages.length} page(s) in ${groups.length} image(s). Check your downloads.`);
+}
+
 async function run(files) {
   if (!files.length) return;
   try {
@@ -253,6 +368,8 @@ async function run(files) {
     if (tool === 'imgpdf') await imagesToPdf(files);
     if (tool === 'merge') await mergePdfs(files);
     if (tool === 'pdfimg') await pdfToImages(files[0]);
+    if (tool === 'docx') await docxToPdf(files[0]);
+    if (tool === 'pdfstrip') await pdfStrip(files[0]);
   } catch (err) {
     setStatus(`Could not convert: ${err.message}.`);
   }

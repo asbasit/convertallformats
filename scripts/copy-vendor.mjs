@@ -14,6 +14,7 @@ mkdirSync(pub('assets/vendor'), { recursive: true });
 
 copyFileSync(nm('pdf-lib/dist/pdf-lib.min.js'), pub('assets/vendor/pdf-lib.min.js'));
 copyFileSync(nm('utif/UTIF.js'), pub('assets/vendor/UTIF.js'));
+copyFileSync(nm('mammoth/mammoth.browser.min.js'), pub('assets/vendor/mammoth.browser.min.js'));
 copyFileSync(nm('pdfjs-dist/build/pdf.mjs'), pub('pdfjs/pdf.mjs'));
 copyFileSync(nm('pdfjs-dist/build/pdf.worker.mjs'), pub('pdfjs/pdf.worker.mjs'));
 for (const dir of ['cmaps', 'standard_fonts', 'iccs']) cpSync(nm('pdfjs-dist/' + dir), pub('pdfjs/' + dir), { recursive: true });
