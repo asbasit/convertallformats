@@ -11,7 +11,8 @@ const MIME = { jpeg: 'image/jpeg', png: 'image/png', webp: 'image/webp', tiff: '
 const PDFJS = '/pdfjs/pdf.mjs';
 const PDFJS_WORKER = '/pdfjs/pdf.worker.mjs';
 const UTIF_URL = '/assets/vendor/UTIF.js';
-const MAMMOTH_URL = '/assets/vendor/mammoth.browser.min.js';
+const DOCX_PREVIEW_URL = '/assets/vendor/docx-preview.min.js';
+const JSZIP_URL = '/assets/vendor/jszip.min.js';
 const A4 = [595.28, 841.89];
 const MERGE_PAGE_LIMIT = 300;
 const SVG_MAX_SIDE = 4000;
@@ -223,27 +224,76 @@ async function textToPdf(text, name = 'text') {
   setStatus(`Done. ${pdf.getPageCount()} page(s) in your PDF.`);
 }
 
-let mammothLoad;
-function loadMammoth() {
-  if (!mammothLoad) {
-    mammothLoad = new Promise((resolve, reject) => {
+const scriptLoads = new Map();
+function loadScript(url, globalName) {
+  if (!scriptLoads.has(url)) {
+    scriptLoads.set(url, new Promise((resolve, reject) => {
       const s = document.createElement('script');
-      s.src = MAMMOTH_URL;
-      s.onload = () => resolve(window.mammoth);
+      s.src = url;
+      s.onload = () => resolve(window[globalName]);
       s.onerror = () => reject(new Error('the Word reader could not load'));
       document.head.appendChild(s);
-    });
+    }));
   }
-  return mammothLoad;
+  return scriptLoads.get(url);
 }
 
+// Word stores page size in twips (1/1440 inch). The first section's size is used for every page.
+async function docxPageSize(JSZip, buffer) {
+  const zip = await JSZip.loadAsync(buffer);
+  const xml = await zip.file('word/document.xml')?.async('string');
+  const m = xml && xml.match(/<w:pgSz\b[^>]*>/);
+  const w = Number(m?.[0].match(/w:w="(\d+)"/)?.[1]) || 12240;
+  const h = Number(m?.[0].match(/w:h="(\d+)"/)?.[1]) || 15840;
+  return { width: (w / 1440).toFixed(3), height: (h / 1440).toFixed(3) };
+}
+
+// The browser draws Arabic and Urdu with the fonts installed on the device, so the file is
+// rendered into the page and sent to the print dialog, where the visitor picks Save as PDF.
 async function docxToPdf(file) {
   setStatus('Reading Word file');
-  const mammoth = await loadMammoth();
-  const { value } = await mammoth.extractRawText({ arrayBuffer: await file.arrayBuffer() });
-  if (!value.trim()) throw new Error('no text found in this file');
-  setStatus('Making PDF');
-  await textToPdf(value, baseName(file.name));
+  const buffer = await file.arrayBuffer();
+  // docx-preview reads the global JSZip when it runs, so JSZip has to be in place first.
+  const JSZip = await loadScript(JSZIP_URL, 'JSZip');
+  const docx = await loadScript(DOCX_PREVIEW_URL, 'docx');
+  const size = await docxPageSize(JSZip, buffer);
+
+  setStatus('Preparing the page');
+  const host = document.createElement('div');
+  host.id = 'docx-print-host';
+  document.body.appendChild(host);
+  const style = document.createElement('style');
+  style.textContent = `
+    @page { size: ${size.width}in ${size.height}in; margin: 0; }
+    #docx-print-host { display: none; }
+    body.docx-printing > :not(#docx-print-host) { display: none !important; }
+    body.docx-printing #docx-print-host { display: block; }
+    body.docx-printing { background: #fff !important; }
+  `;
+  document.head.appendChild(style);
+
+  const cleanup = () => {
+    document.body.classList.remove('docx-printing');
+    host.remove();
+    style.remove();
+    window.removeEventListener('afterprint', cleanup);
+  };
+  try {
+    await docx.renderAsync(buffer, host, null, {
+      inWrapper: false, breakPages: true, renderHeaders: true, renderFooters: true,
+    });
+    if (!host.textContent.trim() && !host.querySelector('img')) throw new Error('no text found in this file');
+    await Promise.all([...host.querySelectorAll('img')].map((img) =>
+      img.complete ? null : new Promise((done) => { img.onload = img.onerror = done; })));
+  } catch (err) {
+    cleanup();
+    throw err;
+  }
+
+  window.addEventListener('afterprint', cleanup);
+  document.body.classList.add('docx-printing');
+  setStatus('Choose "Save as PDF" as the destination in the print window.');
+  window.print();
 }
 
 async function pdfToImages(file) {

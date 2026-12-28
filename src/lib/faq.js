@@ -5,9 +5,10 @@ export function faqs(p) {
     ['Is there a file size limit?', 'No fixed limit. Very large files depend on your device memory, so split huge files if the browser slows down.'],
   ];
   if (p.tool === 'docx') {
-    list.push(['Are pictures included?', 'Not in this basic version. Text and tables are kept, but images, charts and text boxes are left out.']);
+    list.push(['Are pictures and tables included?', 'Yes, pictures and tables that sit in the text are kept. Text boxes, floating shapes and complex page layouts can shift or be left out, so check the PDF before you share it.']);
+    list.push(['How do I save the PDF?', 'After the file is read, your browser opens its print window. Set the destination to Save as PDF and choose Save.']);
     list.push(['Can I convert old .doc files?', 'Only .docx (Word 2007 and newer). Save an old .doc as .docx in Word first.']);
-    list.push(['Does Arabic or Urdu text work?', 'Not yet. The basic version uses standard PDF fonts, which cannot draw Arabic or Urdu characters, so they appear as question marks.']);
+    list.push(['Does Arabic or Urdu text work?', 'Yes, if the font is installed on the computer you print from. The browser uses that font, so the letters join and read as they do in Word. Without the font, your computer uses its own Arabic or Urdu font, which may look different.']);
   }
   if (p.tool === 'image') {
     list.push([`Does ${p.to} keep transparency?`, p.out === 'jpeg'
