@@ -11,6 +11,7 @@ export const UI = {
   en: {
     navImages: 'Images', navPdf: 'PDF', navText: 'Text to PDF', navSoon: 'Coming soon', navPrivacy: 'Privacy',
     footerNote: 'Files are converted on your device and never uploaded.', footerAll: 'All converters', footerPrivacy: 'Privacy',
+    sizeSite: 'Only need to change an image’s size or file size? Use ExactSize at getexactsize.com.',
     groups: { Images: 'Images', PDF: 'PDF', Text: 'Text' },
     homeTitle: 'convertallformats — Free File Converters That Run in Your Browser',
     homeDesc: 'Free file converters for JPG, PNG, WebP, PDF and text. Conversions run on your device and files are never uploaded.',
@@ -48,6 +49,7 @@ export const UI = {
   fr: {
     navImages: 'Images', navPdf: 'PDF', navText: 'Texte vers PDF', navSoon: 'Bientôt disponible', navPrivacy: 'Confidentialité',
     footerNote: 'Les fichiers sont convertis sur votre appareil et ne sont jamais envoyés à un serveur.', footerAll: 'Tous les convertisseurs', footerPrivacy: 'Confidentialité',
+    sizeSite: 'Vous voulez seulement changer la taille d’une image ou sa taille en Ko ? Utilisez ExactSize sur getexactsize.com.',
     groups: { Images: 'Images', PDF: 'PDF', Text: 'Texte' },
     homeTitle: 'convertallformats — Convertisseurs de fichiers gratuits qui fonctionnent dans votre navigateur',
     homeDesc: 'Convertisseurs gratuits pour JPG, PNG, WebP, PDF et texte. Les conversions se font sur votre appareil, et vos fichiers ne sont jamais envoyés.',
@@ -85,6 +87,7 @@ export const UI = {
   zh: {
     navImages: '图片', navPdf: 'PDF', navText: '文本转 PDF', navSoon: '即将推出', navPrivacy: '隐私',
     footerNote: '文件在您的设备上转换，从不上传。', footerAll: '所有转换器', footerPrivacy: '隐私',
+    sizeSite: '只需调整图片尺寸或文件大小？请使用 getexactsize.com 上的 ExactSize。',
     groups: { Images: '图片', PDF: 'PDF', Text: '文本' },
     homeTitle: 'convertallformats — 在浏览器中运行的免费文件转换器',
     homeDesc: '免费转换 JPG、PNG、WebP、PDF 和文本文件。转换在您的设备上完成，文件从不上传。',
@@ -122,6 +125,7 @@ export const UI = {
   pa: {
     navImages: 'ਤਸਵੀਰਾਂ', navPdf: 'PDF', navText: 'ਟੈਕਸਟ ਤੋਂ PDF', navSoon: 'ਜਲਦੀ ਉਪਲਬਧ ਹੋਣਗੇ', navPrivacy: 'ਗੋਪਨੀਯਤਾ',
     footerNote: 'ਫਾਈਲਾਂ ਤੁਹਾਡੇ ਆਪਣੇ ਡਿਵਾਈਸ ਉੱਤੇ ਬਦਲੀਆਂ ਜਾਂਦੀਆਂ ਹਨ ਅਤੇ ਕਦੇ ਵੀ ਅੱਪਲੋਡ ਨਹੀਂ ਹੁੰਦੀਆਂ।', footerAll: 'ਸਾਰੇ ਕਨਵਰਟਰ', footerPrivacy: 'ਗੋਪਨੀਯਤਾ',
+    sizeSite: 'ਸਿਰਫ਼ ਤਸਵੀਰ ਦਾ ਆਕਾਰ ਜਾਂ ਫਾਈਲ ਦਾ ਆਕਾਰ ਬਦਲਣਾ ਹੈ? getexactsize.com ਉੱਤੇ ExactSize ਵਰਤੋ।',
     groups: { Images: 'ਤਸਵੀਰਾਂ', PDF: 'PDF', Text: 'ਟੈਕਸਟ' },
     homeTitle: 'convertallformats — ਮੁਫ਼ਤ ਫਾਈਲ ਕਨਵਰਟਰ ਜੋ ਤੁਹਾਡੇ ਬਰਾਊਜ਼ਰ ਵਿੱਚ ਚੱਲਦੇ ਹਨ',
     homeDesc: 'JPG, PNG, WebP, PDF ਅਤੇ ਟੈਕਸਟ ਲਈ ਮੁਫ਼ਤ ਕਨਵਰਟਰ। ਬਦਲਾਅ ਤੁਹਾਡੇ ਡਿਵਾਈਸ ਉੱਤੇ ਹੁੰਦੇ ਹਨ ਅਤੇ ਫਾਈਲਾਂ ਕਦੇ ਅੱਪਲੋਡ ਨਹੀਂ ਹੁੰਦੀਆਂ।',
