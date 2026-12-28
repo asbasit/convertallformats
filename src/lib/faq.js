@@ -22,7 +22,7 @@ const T = {
     gifQ: 'Les GIF animés sont-ils convertis en entier ?', gifA: 'Non. Seule la première image est convertie, le résultat est donc une image fixe.',
     tiffQ: 'Qu’en est-il des TIFF multipages ?', tiffA: 'Seule la première page est convertie. Les navigateurs ne lisent pas les autres pages d’un TIFF sans décodage supplémentaire : découpez le fichier d’abord si vous en avez besoin.',
     svgQ: 'Quelle est la taille du PNG ?', svgA: 'Le PNG utilise la largeur et la hauteur indiquées dans le fichier SVG. S’il n’en indique aucune, la taille par défaut du navigateur est utilisée. La plus grande dimension est limitée à 4 000 pixels.',
-    imgpdfQ: 'Pourquoi chaque image est-elle sur une page A4 ?', imgpdfA: 'Les pages PDF ont une taille. Chaque image est réduite pour tenir dans la A4 avec une marge, et centrée. Elle n’est pas recadrée.',
+    imgpdfQ: 'Pourquoi chaque image est-elle sur une page A4 ?', imgpdfA: 'Les pages PDF ont des dimensions définies. Chaque image est redimensionnée pour tenir sur une page A4 avec une marge, puis centrée. Elle n’est pas recadrée.',
     mergeQ: 'Dans quel ordre les fichiers sont-ils fusionnés ?', mergeA: 'Dans l’ordre de sélection. Déposez-les dans l’ordre voulu, ou sélectionnez-les dans cet ordre.',
     pageLimitQ: 'Y a-t-il une limite de pages ?', pageLimitA: 'Oui. Vous pouvez fusionner au maximum 300 pages au total.',
     txtQ: 'Pourquoi certains caractères apparaissent-ils comme "?" ?', txtA: 'La police PDF intégrée couvre les lettres latines occidentales. Les autres caractères sont remplacés par « ? ». Cela inclut les écritures chinoise, gurmukhi et arabe, les guillemets et apostrophes courbes, le signe € et « œ ».',
