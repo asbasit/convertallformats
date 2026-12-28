@@ -44,7 +44,7 @@ const switcher = localized ? LANGS : ['en'];
 <body {...bodyAttrs}>
   <header class="top">
     <a class="brand" href={href(lang, '/')}><span class="brand-mark" aria-hidden="true">CA</span>convertallformats</a>
-    <nav aria-label="Converter categories">
+    <nav aria-label={u.navAria}>
       <a href={href(lang, '/jpg-to-png/')} aria-current={isImage ? 'page' : undefined}>{u.navImages}</a>
       <a href={href(lang, '/jpg-to-pdf/')} aria-current={isPdf ? 'page' : undefined}>{u.navPdf}</a>
       <a href={href(lang, '/text-to-pdf/')} aria-current={isText ? 'page' : undefined}>{u.navText}</a>
@@ -52,7 +52,7 @@ const switcher = localized ? LANGS : ['en'];
       <a href="/privacy/" aria-current={isPrivacy ? 'page' : undefined}>{u.navPrivacy}</a>
     </nav>
     {switcher.length > 1 && (
-      <nav class="langs" aria-label="Language">
+      <nav class="langs" aria-label={u.langAria}>
         {switcher.map((l) => (
           <a href={href(l, basePath)} hreflang={HREFLANG[l]} lang={HTML_LANG[l]} aria-current={l === lang ? 'true' : undefined}>{LANG_NAMES[l]}</a>
         ))}
