@@ -26,10 +26,9 @@ export const converters = [
   { slug: 'pdf-to-long-image', group: 'PDF', from: 'PDF', to: 'Long image', tool: 'pdfstrip', accept: 'application/pdf' },
   { slug: 'merge-pdf', group: 'PDF', from: 'PDF', to: 'PDF', tool: 'merge', accept: 'application/pdf' },
   { slug: 'text-to-pdf', group: 'Text', from: 'Text', to: 'PDF', tool: 'txt' },
-  { slug: 'word-to-pdf', group: 'Documents', from: 'Word', to: 'PDF', tool: 'docx', accept: '.docx,application/vnd.openxmlformats-officedocument.wordprocessingml.document' },
 ];
 
-export const groups = ['Images', 'PDF', 'Text', 'Documents'];
+export const groups = ['Images', 'PDF', 'Text'];
 
 export const converterName = (p) =>
   p.tool === 'txt' ? 'Text to PDF'
